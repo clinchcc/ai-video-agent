@@ -6,7 +6,7 @@ description: >-
 
 # Fully automatic video workshop (jqsp-video)
 
-> **Skill version: 2026-11-28.2** (changes with every published update; several updates on one day get a suffix, e.g. `2026-10-28.2`)
+> **Skill version: 2026-11-29** (changes with every published update; several updates on one day get a suffix, e.g. `2026-10-28.2`)
 
 > English edition. The Chinese edition is at `https://jqsp.com/skills/jqsp-video/SKILL.md`.
 > The entry point for every public jqsp API is `https://jqsp.com/skills/en/jqsp-drama/SKILL.md`
@@ -44,6 +44,7 @@ exceeding it returns 403 `daily_credit_cap_exceeded` with nothing charged.
 | `images` reference picture URLs            | no                        | public https URLs, at most 9; the first is the **first frame**                                        |
 | `characters` / `scenes` library names      | no                        | take pictures (and voices) by name from the user's own resource library                               |
 | `dialogue` lines + speakers                | no                        | write them into `brief` as `Name: "line"`                                                             |
+| `style`                            | no                  | the look the human asked for ("anime", "cyberpunk", "90s Hong Kong film"); omit when not mentioned, see step 3 |
 | `voice`                                    | no                        | bound to a speaking character: the library character's own voice, or one from `GET /api/v1/voices`   |
 | `maxCredits` budget                        | **yes**                   | the most this run may spend (prompt + images + render together)                                      |
 
@@ -214,6 +215,24 @@ pictures decide those) — write only action, blocking, expressions, camera
 moves, lighting changes and dialogue. The platform's rule engine checks it and
 fixes it where needed. When quoting this step, call it "H3 prompt generation"
 (it writes text) — not "H3", which is also the video model's name.
+
+**Look (optional)**: the same style / era presets as a drama project, written
+into the H3 prompt's `Global Visual Style`.
+- Options: `GET /api/v1/catalog` → `drama.visualStyles` / `drama.visualEras`
+  (`id`, `name`, `description`, `prompt`).
+- Preset: `"visualStyle":"anime_2d_makoto"`; add to it with
+  `visualStyleCustom` (appended to the preset).
+- Custom: `"visualStyle":"custom","visualStyleCustom":"cold film look, low
+  saturation, neon in the rain"` (≤ 4000 chars). When no preset matches what
+  the human asked for, or they leave it to you, write `custom` in your own
+  words and say in the report which look you used.
+- Era works the same way (`visualEra` / `visualEraCustom`); a style without an
+  era leaves the era open.
+- None of them = no style line, as before. Describe only overall texture,
+  palette and lighting, never the referenced people's looks or clothing.
+- An unknown id returns 400 `invalid_visual_style` / `invalid_visual_era`
+  (`data.validIds`); `custom` with no text returns 400
+  `visual_style_custom_missing` / `visual_era_custom_missing`. Nothing is charged.
 
 Check (no API call): `content.prompt` is non-empty; every `<Picture N>` in it
 has N ≤ `pictures` and every `<Audio N>` has N ≤ `audios`. If not, treat it as

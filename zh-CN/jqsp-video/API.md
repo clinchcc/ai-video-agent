@@ -99,6 +99,8 @@
 | `aspectRatio` | string，默认 `"16:9"`                     |                                                                                                                                                                                                |
 | `resolution`  | `"standard"` \| `"768p"`，默认 `standard` |                                                                                                                                                                                                |
 | `references`  | 数组，≤9                                  | `{ kind, label, url, voiceUrl?, voiceName? }`；`kind` = `character`/`scene`/`prop`/`image`（也接受 `角色`/`场景`/`道具`/`图片`）；`url`/`voiceUrl` 必须是公网 https；`url` 图片只能是 JPG / PNG / GIF / AVIF（不支持 WebP）；带 `voiceUrl` 的最多 3 个 |
+| `visualStyle` / `visualEra` | string，可选 | 画风 / 时代 id，取自 `GET /api/v1/catalog` 的 `drama.visualStyles[].id` / `drama.visualEras[].id`；写进提示词的 `Global Visual Style`。不传就不加画风 |
+| `visualStyleCustom` / `visualEraCustom` | string，≤4000，可选 | 自定义文字：`custom` 时必填且单独使用，其他预设时接在预设后面 |
 | `dryRun`      | boolean，默认 false                       | true 时只估价，不扣费                                                                                                                                                                          |
 
 dryRun 响应：`{ dryRun: true, unitCredits, maxCalls, minCredits, maxCredits, balance, pictures, audios }`。

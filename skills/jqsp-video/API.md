@@ -121,6 +121,8 @@ Body:
 | `aspectRatio` | string, default `"16:9"`                     |                                                                                                                                                                                                                                                                         |
 | `resolution`  | `"standard"` \| `"768p"`, default `standard` |                                                                                                                                                                                                                                                                         |
 | `references`  | array, ≤ 9                                   | `{ kind, label, url, voiceUrl?, voiceName? }`; `kind` = `character` / `scene` / `prop` / `image` (the Chinese `角色` / `场景` / `道具` / `图片` are accepted too); `url` / `voiceUrl` must be public https; `url` pictures must be JPG / PNG / GIF / AVIF (no WebP); at most 3 with `voiceUrl` |
+| `visualStyle` / `visualEra` | string, optional | style / era id from `GET /api/v1/catalog` → `drama.visualStyles[].id` / `drama.visualEras[].id`; written into the prompt's `Global Visual Style`. Omitted = no style line |
+| `visualStyleCustom` / `visualEraCustom` | string ≤ 4000, optional | custom text: required and used alone with `custom`, appended to any other preset |
 | `dryRun`      | boolean, default false                       | true only estimates, charges nothing                                                                                                                                                                                                                                    |
 
 dryRun response:
