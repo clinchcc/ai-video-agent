@@ -171,11 +171,34 @@ buttons **Cinematic (default) / Ultra HD / Enhanced / Fast / Original**, i.e.
 `cinema` / `ultra` / `upgraded` / `fast` / `original`. If the human has no
 preference, use `cinema`; omitted also means `cinema`. PATCH can change it later.
 
+Ask about the look at the same time (project settings `visualStyle` and
+`visualEra`). They set the visual style of every later character / scene /
+prop image, grid sheet and H3 prompt. Take the options from `GET
+/api/v1/catalog` → `drama.visualStyles` / `drama.visualEras` (`id`, `name`,
+`description`, `prompt`; the one with `default: true` is the default) as
+buttons, plus a last **Custom** button:
+
+- A preset: send `visualStyle: "<id>"`. To add to it (palette, texture, lens
+  feel), also send `visualStyleCustom`; it is appended to the preset prompt.
+- Custom: `visualStyle: "custom"` with the style prompt in `visualStyleCustom`
+  (required, ≤ 4000 chars). When the human leaves the look to you, you may
+  write `visualStyleCustom` in your own style; show it to them before creating
+  the project.
+- Era works the same way: `visualEra` / `visualEraCustom`. Omitted = the
+  default (cinematic live action · modern day).
+- An unknown id returns 400 `invalid_visual_style` / `invalid_visual_era`
+  (`data.validIds` lists the valid ones); `custom` with no text returns 400
+  `visual_style_custom_missing` / `visual_era_custom_missing`.
+- `PATCH /api/v1/drama/projects/{id}` changes them later (same four fields).
+  A change only affects what is generated afterwards; existing images, grids
+  and H3 prompts keep the old look, so regenerate them only if the human wants
+  (it costs credits; ask first).
+
 New:
 
 ```bash
 curl -X POST "$BASE/api/v1/drama/quick/projects" -H "Authorization: Bearer $KEY" -H 'content-type: application/json' \
-  -d '{"title":"Rooftop in the Rain","brief":"urban mystery, two people face off on a rooftop","shotSeconds":15,"targetMinutes":3,"aspect":"16:9","videoQuality":"cinema"}'
+  -d '{"title":"Rooftop in the Rain","brief":"urban mystery, two people face off on a rooftop","shotSeconds":15,"targetMinutes":3,"aspect":"16:9","videoQuality":"cinema","visualStyle":"custom","visualStyleCustom":"cold film look, low saturation, neon in the rain"}'
 # → project details (same as GET /api/v1/drama/quick/projects/{id}): settings, progress, addShot, assets[], shots[]
 ```
 

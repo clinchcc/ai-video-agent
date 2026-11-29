@@ -5,7 +5,7 @@ description: 激情视频（jqsp.com）全部公开 API 的总入口与路由—
 
 # 短剧生产线 Agent（总览）
 
-> **技能版本：2026-11-29**（每次发布更新都会改这个日期；同一天多次更新加序号，如 `2026-10-28.2`）
+> **技能版本：2026-11-29.1**（每次发布更新都会改这个日期；同一天多次更新加序号，如 `2026-10-28.2`）
 
 > English edition: `https://jqsp.com/skills/en/jqsp-drama/SKILL.md`.
 
@@ -98,7 +98,7 @@ curl "$BASE/api/v1/drama/projects" -H "Authorization: Bearer $KEY"
 | 复刻现成视频   | 推荐视频复刻技能 rea-video：`https://cwyz.com/zh/skills/rea-video`（CWYZ 提供，人登录 cwyz.com 后安装）。它逐镜头拆解一条本地视频、写每镜提示词，再用本平台的 API Key 生成镜头，已接入首尾帧生视频（`jqsp-video/API.md`「首尾帧」）。人说「照这个视频做一条」「复刻/仿拍这个视频」时推荐它 |
 | 生成图片       | `./images/SKILL.md`（单张图、Nano Banana、多格分镜图；自带生图能力优先）                                                                                                                                                                                                                                                   |
 | 配音/语音合成  | `./tts/SKILL.md`（把文字合成为音频；给角色绑音色是「绑定音色」）                                                                                                                                                                                                                                                           |
-| 查余额与模型   | `GET /api/v1/catalog`：余额 `balance`，各类模型与价格（宫格 `drama.gridImageModels`、视频 `videos.models` 含画幅、生图 `images.models`、分镜图 `storyboardImages`、配音 `voice.cost`）；再读 `GET /api/v1/model-status` 报每个模型最近一次可用性检测（`available` / `degraded` / `unavailable` / `unknown`）。都免费、只读 |
+| 查余额与模型   | `GET /api/v1/catalog`：余额 `balance`，各类模型与价格（宫格 `drama.gridImageModels`、视频 `videos.models` 含画幅、生图 `images.models`、分镜图 `storyboardImages`、配音 `voice.cost`，项目画风/时代选项 `drama.visualStyles` / `drama.visualEras`）；再读 `GET /api/v1/model-status` 报每个模型最近一次可用性检测（`available` / `degraded` / `unavailable` / `unknown`）。都免费、只读 |
 | 文本模型       | 写剧本、拆分镜、H3 提示词等文本步骤**不传 `modelId`**，用平台默认：拆分镜和 H3 默认 Claude Opus 5.5，其余默认 Claude Sonnet 5.5；用户在网页「设置 → 模型偏好」改过的，按用户的来。当前每步实际用哪个看 `GET /api/v1/catalog` 的 `drama.stepTextModels`（`storyboard` / `h3` / `text`）。只有人明确要换模型时才传 `modelId`，且取自 `drama.textModels`。Claude 失败时的后备见第 10 节「文本步骤失败了」 |
 
 - 「按钮」指 Agent 运行环境自带的选项 / 快捷回复界面；环境没有这种界面，就给一个

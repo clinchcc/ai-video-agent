@@ -27,9 +27,17 @@ API 返回的 `content` 里的文字（标题、原稿、剧本、AI 写的内�
 
 同时问画质（项目设置 `videoQuality`，之后每个镜头都用这个画质的工作流渲染，价格都一样）：给五个按钮 **影视画质（默认）/ 超清画质 / 升级画质 / 高速版 / 原版**，对应 `cinema` / `ultra` / `upgraded` / `fast` / `original`。人说随便或没意见就用 `cinema`，不传也是 `cinema`。之后可以用 PATCH 改。
 
+同时问画风（项目设置 `visualStyle` 画风 + `visualEra` 时代）。它决定之后所有角色、场景、道具图，宫格和 H3 提示词的画面风格。选项从 `GET /api/v1/catalog` 的 `drama.visualStyles` / `drama.visualEras` 取（`id`、`name`、`description`、`prompt`；带 `default: true` 的是默认），做成按钮，最后加一个「自定义」：
+
+- 选预设：传 `visualStyle: "<id>"`。想在预设上加要求（色调、质感、镜头感），同时传 `visualStyleCustom`，会接在预设提示词后面。
+- 自定义：`visualStyle: "custom"`，`visualStyleCustom` 写画风提示词（必填，≤4000 字）。人让你来定风格时，你可以按自己的理解写 `visualStyleCustom`，建项目前先把这句给人看。
+- 时代同理：`visualEra` / `visualEraCustom`。不传就是默认（电影真人实拍 · 现代都市）。
+- 未知的 id 返回 400 `invalid_visual_style` / `invalid_visual_era`（`data.validIds` 是可用的 id）；选了 `custom` 没写文字返回 400 `visual_style_custom_missing` / `visual_era_custom_missing`。
+- 之后可以用 `PATCH /api/v1/drama/projects/{id}` 改（同样四个字段）。改了只影响之后生成的图、宫格和 H3；已经生成的不变，要统一风格得重新生成那些（会扣积分，先问人）。
+
 ```
 POST /api/v1/drama/projects
-{"title":"码头疑案","concept":"<原稿或设定>","aspect":"9:16","chapterCount":12,"shotSeconds":15,"videoQuality":"cinema"}
+{"title":"码头疑案","concept":"<原稿或设定>","aspect":"9:16","chapterCount":12,"shotSeconds":15,"videoQuality":"cinema","visualStyle":"cinematic_live_action","visualEra":"modern_contemporary"}
 → {"id":"P1","aspect":"9:16","videoQuality":"cinema","chapterCount":12,"shotSeconds":15,"content":{"title":"码头疑案",…}}
 ```
 

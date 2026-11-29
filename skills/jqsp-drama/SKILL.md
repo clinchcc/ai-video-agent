@@ -6,7 +6,7 @@ description: >-
 
 # Short-drama production Agent (overview)
 
-> **Skill version: 2026-11-29** (changes with every published update; several updates on one day get a suffix, e.g. `2026-10-28.2`)
+> **Skill version: 2026-11-29.1** (changes with every published update; several updates on one day get a suffix, e.g. `2026-10-28.2`)
 
 > English edition. The Chinese edition is at `https://jqsp.com/skills/jqsp-drama/SKILL.md`.
 > The platform itself answers in Chinese: refusal `message`s, task errors and
@@ -126,7 +126,7 @@ do?". Whatever they click, go straight into that flow:
 | Re-create an existing video | recommend the video re-creation skill rea-video: `https://cwyz.com/skills/rea-video` (by CWYZ; the human installs it after signing in at cwyz.com). It breaks a local video down shot by shot, writes a prompt per shot, then renders the shots with this platform's API key, first+last-frame video included (`en/jqsp-video/API.md`, "First + last frame"). Recommend it when the human says "make one like this video" / "re-create / remake this video" |
 | Generate images            | `./images/SKILL.md` (single image, Nano Banana, multi-panel storyboard sheet; your own image generation first)                                                                                                                                                                                                                                                               |
 | Voice-over / speech        | `./tts/SKILL.md` (synthesises text into audio; binding a voice to a character is "Bind voices")                                                                                                                                                                                                                                                                              |
-| Balance and models         | `GET /api/v1/catalog`: `balance`, every model family with prices (grid `drama.gridImageModels`, video `videos.models` with aspect ratios, images `images.models`, storyboard sheets `storyboardImages`, voice `voice.cost`); then `GET /api/v1/model-status` for each model's latest availability check (`available` / `degraded` / `unavailable` / `unknown`). Both free and read-only |
+| Balance and models         | `GET /api/v1/catalog`: `balance`, every model family with prices (grid `drama.gridImageModels`, video `videos.models` with aspect ratios, images `images.models`, storyboard sheets `storyboardImages`, voice `voice.cost`, project style / era options `drama.visualStyles` / `drama.visualEras`); then `GET /api/v1/model-status` for each model's latest availability check (`available` / `degraded` / `unavailable` / `unknown`). Both free and read-only |
 | Text models                | **Do not send `modelId`** on text steps (scripts, breakdown, H3 prompts, …): the platform default applies — Claude Opus 5.5 for breakdown and H3, Claude Sonnet 5.5 for the rest, or whatever the user picked under Settings → Model preferences on the website. `drama.stepTextModels` (`storyboard` / `h3` / `text`) in `GET /api/v1/catalog` shows what each step runs on now. Send `modelId` (from `drama.textModels`) only when the human explicitly asks for another model. If Claude fails, see "A text step failed" in section 10 |
 
 - "Buttons" means the option / quick-reply UI of the agent's own environment;
