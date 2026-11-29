@@ -463,7 +463,7 @@ the Preparation endpoints above.
 | POST   | `/api/v1/drama/shots/{id}/grid/upload`            | write              | multipart field `file` (PNG/JPG/GIF/AVIF ≤ 20 MB) — your own sheet; must be the shot's `rows×cols` layout or 400; refused with 400 `segments_missing` (not split yet), `grid_aspect_mismatch` (aspect more than 10 % off the project's) or `relay_prev_last_frame_missing` (relay shot, previous shot has no last frame); sliced into panels like a generated one → the shot                                                                                                                                                                                                                                                                                                                                                 |
 | POST   | `/api/v1/drama/shots/{id}/asset-image`            | write              | multipart `assetId` (an asset bound to this shot) + `file` (JPG/PNG/GIF/AVIF ≤ 20 MB) — a custom reference image for that asset on this shot only (`customCharImages`); clears `missing_character_image` / `missing_asset_image`; references re-bound (grid/H3 marked stale if they changed) → the shot                                                                                                                                                                                                                                                                                                                                                                                                             |
 | POST   | `/api/v1/drama/shots/{id}/h3`                     | write (+charge)    | `{ modelId?, guidance?, dryRun? }` → `{ taskId, … }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| POST   | `/api/v1/drama/shots/{id}/render`                 | write (+charge)    | `{ videoModelId?, duration?, resolution?, dryRun?, prerender? }` → `{ taskId, estimatedCredits }`; `prerender: true` (write only, free) → the workflow JSON instead of a render (see "Pre-render" below). `videoModelId` is optional: omitted = the 480p model matching the project aspect (the resolved id is returned as `videoModelId` in the dry run); 400 `video_model_required` only when no enabled model renders that aspect; a model whose `aspectRatios` miss the project aspect is refused (blocker `video_aspect_mismatch`); a duration the model does not offer is 400 `invalid_duration`                                                                                                                                                                                                                                      |
+| POST   | `/api/v1/drama/shots/{id}/render`                 | write (+charge)    | `{ videoModelId?, duration?, resolution?, dryRun? }` → `{ taskId, estimatedCredits }`. `videoModelId` is optional: omitted = the 480p model matching the project aspect (the resolved id is returned as `videoModelId` in the dry run); 400 `video_model_required` only when no enabled model renders that aspect; a model whose `aspectRatios` miss the project aspect is refused (blocker `video_aspect_mismatch`); a duration the model does not offer is 400 `invalid_duration`                                                                                                                                                                                                                                      |
 | POST   | `/api/v1/drama/shots/{id}/insert_after`           | write              | `{ confirm: true }` → the new shot (renumbers the chapter)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | POST   | `/api/v1/drama/shots/{id}/delete`                 | write              | `{ confirm: true, force? }`; `force` also drops rendered versions (no refund)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | GET    | `/api/v1/drama/shots/{id}/videos`                 | read               | `{ items: [{ id, version, url, durationS, adopted, … }] }`. Every successful render of the current attempt is auto-adopted (the newest version), so a re-render replaces the adopted version; to keep an older one, adopt it back                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -487,36 +487,6 @@ are refused.
 
 `dryRun: true` on a charging step answers
 `{ dryRun: true, step, stepLabel, estimatedCredits, maxCredits, blockers: [{ code, stage, message, tool, args, alternatives? }] }` — `stepLabel` is the Chinese name to quote the step by (`h3` → `H3 提示词生成`, a text step, not the video render).
-
-### Pre-render (workflow JSON, no render)
-
-`POST /api/v1/drama/shots/{id}/render` with `{ "prerender": true }` (plus the
-usual `videoModelId? duration? resolution?`) runs everything a real render
-runs before the submit — model choice, the grid gate, reference images and
-audio from the bound manifest (already in platform storage: images on
-`img.jqsp.com`, audio on B2), request assembly, the reference warm-up — and
-returns the result instead of charging and submitting. Needs only `write`;
-no task is created, the shot is not touched.
-
-```json
-{ "prerender": true, "step": "render", "videoModelId": "wf:…", "renderCredits": 40,
-  "blockers": [], "ready": { "ok": true, "missing": [] },
-  "workflow": { "remoteWorkflowId": "minimax_h3_zm_nono",
-                "submitPath": "/api/v1/comfyui/comfyui_workflow/minimax_h3_zm_nono",
-                "body": { "prompt": "…", "ref_image_0": "https://…", "ref_audio_0": "https://…",
-                          "duration": 10, "resolution": "480p竖", "seed": 123 } },
-  "shot": { "id": "…", "panel": 3, "duration": 10 }, "model": { "id": "wf:…", "duration": "10", "credits": 40 },
-  "prompt": { "text": "…" }, "firstFrame": { "url": "https://…" },
-  "references": [{ "label": "<Picture 1>", "kind": "storyboard_grid", "url": "https://…" }],
-  "audio": [{ "label": "<Audio 1>", "kind": "character_voice", "url": "https://…" }],
-  "referenceCheck": [{ "url": "https://…", "ok": true }], "request": { … }, "warnings": [] }
-```
-
-`workflow` is the AutoDL call as-is (the use case: getting a shot's workflow
-JSON file); `null` while `ready.ok` is false. `renderCredits` is what the same
-call without `prerender` would charge. `seed` is just a valid value — some
-workflows refuse `seed` (`RequestParameterIsWrong`, e.g. `minimax_h3_zm_nono`);
-drop it when submitting yourself.
 
 ### Bind result
 
