@@ -5,7 +5,7 @@ description: 激情视频（jqsp.com）全部公开 API 的总入口与路由—
 
 # 短剧生产线 Agent（总览）
 
-> **技能版本：2026-11-28.2**（每次发布更新都会改这个日期；同一天多次更新加序号，如 `2026-10-28.2`）
+> **技能版本：2026-11-28.3**（每次发布更新都会改这个日期；同一天多次更新加序号，如 `2026-10-28.2`）
 
 > English edition: `https://jqsp.com/skills/en/jqsp-drama/SKILL.md`.
 
@@ -37,6 +37,7 @@ description: 激情视频（jqsp.com）全部公开 API 的总入口与路由—
   | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
   | 短剧 / 中视频 `/api/v1/drama/**`                                                                                                           | 读 `read`；免费写 `write`；花积分再加 `charge`（dryRun 要不要 `charge` 分段而定，见 API.md「Authentication」），受每日积分上限约束       |
   | 音色列表 `GET /api/v1/voices`、资源库 `GET /api/v1/video-resources`                                                                        | `read`                                                                                                                                   |
+  | 上传音色 `POST /api/v1/voices`（免费，见 `./voices/SKILL.md`） | `write` |
   | 余额与模型 `GET /api/v1/catalog`、模型可用性 `GET /api/v1/model-status`                                                                    | 只要有效 Key，不查 scope                                                                                                                 |
   | 单条视频 `/api/v1/videos/**`、生图 `/api/v1/images/**`、`/api/v1/nanobananer/**`、`/api/v1/storyboard-images`、语音合成 `/api/v1/voice/**` | 提交（花积分）要 `charge`，扣费前按本次价格检查每日积分上限；查询（`GET …/{id}`）只要有效 Key。预算仍靠你按第 2 节先报价、经人同意来把关 |
 

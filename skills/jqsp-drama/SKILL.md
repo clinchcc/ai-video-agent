@@ -6,7 +6,7 @@ description: >-
 
 # Short-drama production Agent (overview)
 
-> **Skill version: 2026-11-28.2** (changes with every published update; several updates on one day get a suffix, e.g. `2026-10-28.2`)
+> **Skill version: 2026-11-28.3** (changes with every published update; several updates on one day get a suffix, e.g. `2026-10-28.2`)
 
 > English edition. The Chinese edition is at `https://jqsp.com/skills/jqsp-drama/SKILL.md`.
 > The platform itself answers in Chinese: refusal `message`s, task errors and
@@ -50,6 +50,7 @@ section 3 and then move to the matching skill (sub-skill list in section 9).
   | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | Drama / medium video `/api/v1/drama/**`                                                                                                                   | reads `read`; free writes `write`; spending credits adds `charge` (whether a dryRun needs `charge` depends on the endpoint, see API.md "Authentication"); subject to the daily credit cap |
   | Voice list `GET /api/v1/voices`, resource library `GET /api/v1/video-resources`                                                                           | `read`                                                                                                                                                                                |
+  | Voice upload `POST /api/v1/voices` (free, see `./voices/SKILL.md`) | `write` |
   | Balance and models `GET /api/v1/catalog`, model availability `GET /api/v1/model-status`                                                                   | any valid key, no scope check                                                                                                                                                         |
   | Single video `/api/v1/videos/**`, images `/api/v1/images/**`, `/api/v1/nanobananer/**`, `/api/v1/storyboard-images`, speech synthesis `/api/v1/voice/**` | submitting (spends credits) needs `charge`, and the daily cap is checked against this call's price first; reads (`GET …/{id}`) need only a valid key. The budget is still yours to guard: quote first and get the human's consent (section 2) |
 

@@ -20,8 +20,9 @@ then picks a voice itself) — that is a note, not an error.
 ## Prerequisites
 
 - Scopes `read` + `write` (binding is free, no `charge`).
-- The characters exist. The user's own voices must first be uploaded on the
-  website at `/settings/voice` and added to the voice library.
+- The characters exist. The user's own voices can be uploaded with
+  `POST /api/v1/voices` (below), or by the human on the website at
+  `/settings/voice`.
 - Send bodies with non-ASCII text such as the voice description
   (`voiceTimbre`) as a UTF-8 file
   (`curl --data-binary @body.json -H 'Content-Type: application/json; charset=utf-8'`);
@@ -43,6 +44,11 @@ GET /api/v1/voices?scope=all          (all | mine | public)
 GET /api/v1/drama/projects/P1          → assets.characters[].voiceBound / charactersWithoutVoice
 GET /api/v1/drama/projects/P1/status   → advisory `speaking_without_voice` (which speaking characters have no voice)
 
+POST /api/v1/voices   (multipart, upload a voice of the user's own, free)
+  -F file=@voice.mp3 -F name=林夏的声音 -F timbre=清亮偏冷 [-F assetId=A1]
+→ {"voice":{"id":"V3","isPublic":false,"isOwn":true,"url":"https://…mp3","content":{"name":"林夏的声音","timbre":"清亮偏冷"}},
+   "asset":{…with assetId: the character after binding…}}
+
 POST   /api/v1/drama/assets/A1/voice {"voiceId":"V1"}
 → {"id":"A1","voice":{"bound":true,"url":"https://…mp3"},"content":{"name":"Lin Xia","voiceName":"公用女声","voiceTimbre":"清亮"}}
 DELETE /api/v1/drama/assets/A1/voice
@@ -50,6 +56,13 @@ DELETE /api/v1/drama/assets/A1/voice
 PATCH  /api/v1/drama/assets/A1 {"voiceTimbre":"soft, slightly low"}   (only changes the voice description)
 ```
 
+- Upload: `file` is **mp3 / wav** only, ≤ 20 MB, **about 4 seconds at
+  most** (a reference voice, not a full voiceover); `name` defaults to the
+  file name, `timbre` is the voice description. The voice goes into the
+  user's own library (private) and shows up in `GET /api/v1/voices?scope=mine`.
+  With `assetId` (must be a character) it is bound to that character right
+  after the upload — the same as calling the binding below. On Windows send
+  Chinese `name` / `timbre` from a UTF-8 file (`-F "name=<name.txt"`).
 - Bindable: the user's own voices or public voices; binding copies the audio
   URL / name / voice description onto the character.
 - One shot carries at most 3 audio tracks (narration file + bound characters
@@ -67,8 +80,10 @@ PATCH  /api/v1/drama/assets/A1 {"voiceTimbre":"soft, slightly low"}   (only chan
    public one / your own / none?"
    - Chosen → POST the binding and report the result.
    - "None" → skip, and say that this is allowed.
-   - Wants a new voice of their own → ask them to upload it at
-     `/settings/voice` on the website first, then list again.
+   - Wants a new voice of their own → if they give you an audio file (mp3 /
+     wav, within 4 s), upload it with `POST /api/v1/voices` plus `assetId` to
+     bind it; without a file, ask them to upload it at `/settings/voice` on
+     the website, then list again.
 4. Change of mind → DELETE to unbind, or bind a new one directly (overwrites).
 5. At the end, summarise: which characters are bound, which speak but are
    unbound (allowed).
@@ -79,6 +94,8 @@ PATCH  /api/v1/drama/assets/A1 {"voiceTimbre":"soft, slightly low"}   (only chan
   public, or not added to the voice library; `GET /api/v1/voices` again.
 - 400 `invalid_request` "只能给角色绑定音色" ("only characters can be bound to
   a voice"): A1 is not a character.
+- Upload 400 `file: …`: not mp3 / wav, content not matching the extension,
+  longer than about 4 s or over 20 MB — ask the human for another clip.
 - `insufficient_scope`: the key lacks `write`.
 - Other 400s with the generic sentence: retry once later; tell the human if it
   fails again.
