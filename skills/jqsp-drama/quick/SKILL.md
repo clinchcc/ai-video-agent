@@ -325,6 +325,41 @@ duration). **Don't sit and wait** (core rule 2): tell the human it is
 rendering, set a timer to check `GET /api/v1/drama/shots/$S/videos` every 2–3
 minutes, and show the human the video URL once it's out.
 
+**Pre-render (the workflow JSON only, no render)**: when the human says
+"pre-render", "just the JSON", "give me the workflow parameters", "I'll submit
+it myself", or wants to run a shot on their own AutoDL / ComfyUI, use
+`prerender` — **nothing is charged and nothing is submitted** (the key needs
+only `write`):
+
+```bash
+curl -X POST "$BASE/api/v1/drama/shots/$S/render" -H "Authorization: Bearer $KEY" -H 'content-type: application/json' \
+  -d '{"prerender":true}'
+# → { "prerender": true, "videoModelId": "wf:…", "renderCredits": 40, "ready": { "ok": true, "missing": [] }, "blockers": [],
+#     "workflow": { "remoteWorkflowId": "minimax_h3_zm_nono", "submitPath": "/api/v1/comfyui/comfyui_workflow/minimax_h3_zm_nono",
+#                   "body": { "prompt": "…", "ref_image_0": "https://…", "ref_audio_0": "https://…", "duration": 10, "resolution": "480p竖", "seed": 123 } },
+#     "references": [{ "label": "<Picture 1>", "kind": "storyboard_grid", "url": "https://…" }], "audio": [...],
+#     "referenceCheck": [{ "url": "https://…", "ok": true }], "warnings": [] }
+```
+
+- Everything before the submit is the real render's: the same video model
+  (`videoModelId` / `duration` / `resolution` as above), the same grid gate,
+  the same reference images and audio (already in the platform's object
+  storage — images on `img.jqsp.com`, audio on B2 — long-lived URLs AutoDL
+  can fetch). `workflow.body` is exactly the body a real render would send to
+  AutoDL. It just stops there: no charge, no task, the shot's status is
+  untouched.
+- Use it to get workflow JSON files: save `workflow` as `shot-<panel>.json`
+  for the human; for several shots call it per shot, one file each.
+  `renderCredits` is what a real render with the same parameters would cost,
+  for reference.
+- When `ready.ok` is `false` (no H3 prompt, no grid, no first frame…)
+  `workflow` is `null`; fix what `ready.missing` / `blockers` name first.
+- A `referenceCheck` entry with `ok: false` could not be reached right now —
+  tell the human to re-check it before submitting.
+- Submitting it themselves: `seed` is merely a valid value; some workflows
+  do not accept `seed` (e.g. 影视画质 `minimax_h3_zm_nono` answers
+  `RequestParameterIsWrong`) — drop `seed` and submit again.
+
 **Trial confirmation**: only after the human has seen the first shot's grid
 and video and confirmed they're fine, go on to step 4.
 

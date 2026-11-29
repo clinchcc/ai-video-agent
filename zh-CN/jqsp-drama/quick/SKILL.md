@@ -204,6 +204,29 @@ curl -X POST "$BASE/api/v1/drama/shots/$S/render" -H "Authorization: Bearer $KEY
 报价 → 同意后正式调用（不传 `duration` 就按镜头自己的时长）。**不要干等**（核心规则 2）：告诉人在渲染，
 设定时每 2–3 分钟查 `GET /api/v1/drama/shots/$S/videos`，出片就把视频地址给人看。
 
+**预渲染（只要工作流 JSON，不渲染）**：人说「预渲染」「只要 JSON」「拿工作流参数」「我自己提交」，
+或要把镜头拿到自己的 AutoDL / ComfyUI 上跑时，用 `prerender`，**不扣积分、不提交渲染**（Key 只要 `write`）：
+
+```bash
+curl -X POST "$BASE/api/v1/drama/shots/$S/render" -H "Authorization: Bearer $KEY" -H 'content-type: application/json' \
+  -d '{"prerender":true}'
+# → { "prerender": true, "videoModelId": "wf:…", "renderCredits": 40, "ready": { "ok": true, "missing": [] }, "blockers": [],
+#     "workflow": { "remoteWorkflowId": "minimax_h3_zm_nono", "submitPath": "/api/v1/comfyui/comfyui_workflow/minimax_h3_zm_nono",
+#                   "body": { "prompt": "…", "ref_image_0": "https://…", "ref_audio_0": "https://…", "duration": 10, "resolution": "480p竖", "seed": 123 } },
+#     "references": [{ "label": "<Picture 1>", "kind": "storyboard_grid", "url": "https://…" }], "audio": [...],
+#     "referenceCheck": [{ "url": "https://…", "ok": true }], "warnings": [] }
+```
+
+- 前面的步骤和正式渲染完全一样：同一个视频模型（`videoModelId` / `duration` / `resolution` 规则同上）、同样的宫格门槛、
+  同样的参考图和声音（已存在平台对象存储里，图片在 `img.jqsp.com`，音频在 B2，地址长期有效，AutoDL 可直接拉取），
+  组装出的 `workflow.body` 就是正式渲染会发给 AutoDL 的请求体。只是到这里就停：不扣费、不建任务、镜头状态不变。
+- 适合拿来取工作流的 JSON 文件：把 `workflow` 存成 `shot-<panel>.json` 给人；多镜就逐镜调用，一镜一个文件。
+  `renderCredits` 是同样参数正式渲染要扣的积分，只供参考。
+- `ready.ok` 为 `false`（缺 H3 提示词、缺宫格、缺首帧…）时 `workflow` 是 `null`，按 `ready.missing` / `blockers` 先补齐。
+- `referenceCheck` 里 `ok: false` 的地址暂时访问不到，告诉人提交前再确认。
+- 人自己拿去提交时：`seed` 只是一个合法值；有的工作流不收 `seed`（如影视画质 `minimax_h3_zm_nono`，会返回
+  `RequestParameterIsWrong`），去掉 `seed` 再提交即可。
+
 **试跑确认**：人看过第一镜的宫格和视频、确认没问题，才进入第 4 步。
 
 ### 4. 其余镜头（按预算）
