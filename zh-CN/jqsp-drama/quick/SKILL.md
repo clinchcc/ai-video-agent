@@ -190,6 +190,7 @@ curl -X POST "$BASE/api/v1/drama/shots/$S/grid/upload" -H "Authorization: Bearer
 报价时说「H3 提示词生成报价：预计 X 分，最坏 Y 分」（即返回的 `stepLabel`），不要简写成「H3 报价」——H3 也是
 视频模型名，人会以为是渲染视频的价。`maxCredits` 远高于 `estimatedCredits`（例如 4 对 36，最多 18 次
 模型调用），报价时把 max 当最坏情况一起报。
+完成后读一下镜头的 `prompt.source`：`ai` 才是模型写好、校验通过的提示词；`fallback` 是 6 次都没通过校验后的机械兜底稿（所有角色并成一个 `<Subject>`，台词可能变成中文或被改写），两人对话时声音容易配错——告诉人，建议再生成一次 H3 提示词。多角色说话时，好的提示词每个角色各是一个 `<Subject N>`（各自的参考图和声音），每句台词写明是哪个 `<Subject>` 说的。
 
 **3.5 渲染**：
 

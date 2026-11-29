@@ -308,6 +308,11 @@ generation: about X credits, at worst Y" (the response's `stepLabel` is
 video model's name and the human will think it is the render price.
 `maxCredits` is far above `estimatedCredits` (e.g. 4 vs 36, up to 18 model
 calls); present the max as the worst case together with the estimate.
+When it finishes, read the shot's `prompt.source`: `ai` is a prompt the model wrote and the checks passed; `fallback`
+is the mechanical stand-in used after 6 failed attempts (every character merged into one `<Subject>`, lines may be
+translated or rewritten), and in a two-person dialogue it tends to put voices on the wrong speaker — tell the human
+and suggest generating the H3 prompt once more. With several speakers, a good prompt gives each character its own
+`<Subject N>` (its own picture and voice) and names the `<Subject>` on every spoken line.
 
 **3.5 Render**:
 
